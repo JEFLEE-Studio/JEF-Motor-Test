@@ -9,16 +9,17 @@ jobs:
   software:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '24'
-      - run: node --test tests/*.test.mjs
+      - run: npm ci
+      - run: npm test
 
   firmware:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: arduino/setup-arduino-cli@v2
       - run: arduino-cli core install esp32:esp32@3.3.7 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
       - run: arduino-cli compile --fqbn esp32:esp32:esp32s3:FlashSize=4M,FlashMode=dio,PSRAM=disabled,USBMode=hwcdc,CDCOnBoot=cdc,PartitionScheme=default firmware/ESP32S3_DM542_AccelSwing

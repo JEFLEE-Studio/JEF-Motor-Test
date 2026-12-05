@@ -1,4 +1,5 @@
-import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs/promises';import vm from 'node:vm';import {createRequire} from 'node:module';const {parseDocument}=createRequire('D:/JEF Assistant/package.json')('htmlparser2');
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs/promises';import vm from 'node:vm';
+import {parseDocument} from 'htmlparser2';
 
 import {completeRatios,dragRatios,handleBounds} from '../app/public/esp32-profile.js';
 import {createEsp32Credentials} from '../app/src/esp32.mjs';

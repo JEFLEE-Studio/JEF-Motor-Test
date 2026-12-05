@@ -33,7 +33,8 @@ python build.py
 ## 回归与文档
 
 ```powershell
-node --test tests/*.test.mjs
+npm ci
+npm test
 ```
 
 测试使用临时目录及合成服务，覆盖设备协议、界面控制和串口流程。默认无需接电机或调用真实烧录。实际接线后，从低速和小行程开始验收。
