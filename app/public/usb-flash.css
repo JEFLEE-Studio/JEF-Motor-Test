@@ -1,0 +1,18 @@
+/* USB 烧录共用电机面板的明暗主题。 */
+#esp32Root #espUsbFlash{color:var(--mint);border-color:color-mix(in srgb,var(--mint) 42%,var(--border));background:color-mix(in srgb,var(--mint) 8%,var(--surface));white-space:nowrap}
+#usbFlashDialog{width:min(552px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:19px;border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);box-shadow:0 24px 70px #0006}
+#usbFlashDialog::backdrop{background:rgba(3,8,16,.68);backdrop-filter:blur(2px)}
+#usbFlashDialog form{display:grid;gap:7px;margin-top:13px}
+#usbFlashDialog label{display:grid;gap:5px;font-size:13px;font-weight:600}
+#usbFlashDialog input:not([type=checkbox]),#usbFlashDialog select,#usbFlashDialog button{border:1px solid var(--border);border-radius:7px;padding:7px 10px;background:var(--bg);color:var(--text);min-width:0;min-height:34px}
+#usbFlashDialog button:disabled{opacity:.55}
+#usbFlashDialog .flash-check{display:flex;align-items:center;font-weight:500;gap:6px;margin:3px 0}
+#usbFlashDialog input[type=checkbox]{accent-color:var(--mint);flex:none}
+#usbFlashDialog #usbFlashStart{background:var(--mint);color:var(--bg);font-weight:700}
+.flash-subtitle,.flash-help{font-size:12px;line-height:1.55;color:var(--muted)}
+.flash-subtitle{margin-top:3px}.flash-row{display:flex;align-items:center;gap:8px}.flash-row select{flex:1}.flash-row button{flex:none}
+.flash-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px}.flash-fields label{min-width:0}
+#usbFlashProgress{display:block;width:100%;margin-top:10px;accent-color:var(--mint)}
+#usbFlashStatus{font-size:13px;color:var(--mint);margin:8px 0 0;line-height:1.5}
+#usbFlashDetails{font-size:12px;margin-top:6px}#usbFlashLog{max-height:140px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:8px;border-radius:7px}
+@media(max-width:420px){.flash-fields{grid-template-columns:1fr}#usbFlashDialog{padding:13px}}

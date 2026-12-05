@@ -1,0 +1,6 @@
+{
+  "name": "jef-motor-test-standalone",
+  "version": "1.4.1",
+  "private": true,
+  "type": "module"
+}

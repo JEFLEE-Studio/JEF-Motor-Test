@@ -1,0 +1,13 @@
+{
+  "version": "1.17.4",
+  "chip": "esp32s3",
+  "flashSize": "4MB",
+  "core": "3.3.7",
+  "configAddress": "0x3ef000",
+  "sha256": {
+    "bootloader.bin": "d602c8f84a5d4504574a407b132149c1e6dbb4b1e01edb2f755c39865d331469",
+    "boot_app0.bin": "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0",
+    "motor.bin": "264311bdf38c61efd98f03f61ff6ced36c73e25fa7847826bd28e359d547f627",
+    "partitions.bin": "9f847b551dc8a7f9df950036deab121440b880fbb0b5e7086843caa1521f69b1"
+  }
+}

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>电机测试云端版使用说明</title>
+<link rel="stylesheet" href="/base.css">
+</head>
+<body>
+<main class="card">
+<h1>电机测试云端版</h1>
+<p><a href="/">返回电机面板</a> · <a href="/panel-manual.html">查看电机参数、接线与本地烧录参考</a></p>
+<h2>连接你的 ESP32</h2>
+<ol>
+<li>让桥接电脑保持登录并在线，ESP32 接入同一个局域网。</li>
+<li>用配置过的电脑打开 <a href="http://127.0.0.1:4799/">电机测试</a>。这台电脑会通过 SSH 打开腾讯云上的页面。</li>
+<li>点击「扫描设备」，或查看 ESP32 串口输出后手动输入设备的局域网 IPv4 地址。</li>
+<li>输入设备控制密码并点击「连接设备」。确认面板能读取设备状态后再操作。</li>
+</ol>
+<p>勾选「记住密码」时，凭据由桥接电脑使用当前 Windows 用户加密保存。桥接电脑离线时，网页无法读取设备或发送指令。</p>
+<h2>检查设备</h2>
+<p>网页提示桥接未连接时，检查桥接电脑的网络和登录状态。扫描不到时，检查 ESP32 供电、Wi-Fi 和固件，或者手动填写 IP。需要 USB 烧录时，在设备旁使用 Windows 独立版。</p>
+<p>关闭网页或断网后，设备会继续执行正在运行的指令。测试期间请确保现场能切断电机电源。</p>
+</main>
+</body></html>

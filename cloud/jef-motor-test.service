@@ -1,0 +1,28 @@
+[Unit]
+Description=JEF Motor Test Cloud
+After=network.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=jef-motor-test
+StateDirectoryMode=0700
+Environment=MOTOR_APP_ROOT=/opt/jef-motor-test/current/app
+Environment=MOTOR_DATA_DIR=/var/lib/jef-motor-test
+Environment=MOTOR_BRIDGE_TOKEN_FILE=%d/bridge.token
+LoadCredential=bridge.token:/etc/jef-motor-test/bridge.token
+WorkingDirectory=/opt/jef-motor-test/current
+ExecStart=/opt/jef-motor-runtime/current/bin/node /opt/jef-motor-test/current/entry.mjs
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+RestrictAddressFamilies=AF_INET AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

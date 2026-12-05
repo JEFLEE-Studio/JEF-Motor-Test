@@ -1,0 +1,15 @@
+/.deps/
+/.cache/
+/build/
+/release/
+/test-temp/
+**/__pycache__/
+**/node_modules/
+/MotorTest/
+/motor-data/
+*.encrypted
+*.token
+*.pem
+*.key
+/app/flash/esptool.exe
+/app/flash/esptool-source.zip
