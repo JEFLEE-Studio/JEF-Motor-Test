@@ -1,9 +1,18 @@
 {
   "appName": "JEF 电机测试",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "motorPanelVersion": "1.30.3",
   "requiredFirmware": "1.17.3",
   "releases": [
+    {
+      "version": "1.5.0",
+      "date": "2026-12-06",
+      "title": "macOS 首个公开预览",
+      "changes": [
+        "支持 Apple 芯片与 Intel Mac。菜单栏打开本机电机面板，继续使用现有 ESP32-S3 固件。",
+        "Mac 桌面版可在登录钥匙串记住设备密码。应用内 USB 恢复烧录与 Wi-Fi 密码自动填写继续由 Windows 便携版提供。"
+      ]
+    },
     {
       "version": "1.4.1",
       "date": "2026-11-25",

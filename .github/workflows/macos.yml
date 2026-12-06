@@ -1,0 +1,66 @@
+name: macOS preview
+
+on:
+  push:
+    branches: [main]
+    tags: ['v1.5.0']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          architecture: ${{ matrix.arch }}
+      - run: npm ci
+      - name: Test macOS routes and motor protocol
+        run: npm test
+      - run: bash packaging/macos/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: motor-macos-${{ matrix.arch }}
+          path: release/JEF-Motor-Test-*-macos-*
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: motor-macos-*
+          merge-multiple: true
+          path: release
+      - name: Publish verified assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./app/package.json').version")
+          test "$TAG" = "v$version"
+          cd release
+          test -s "JEF-Motor-Test-$version-macos-arm64.zip"
+          test -s "JEF-Motor-Test-$version-macos-x64.zip"
+          cat JEF-Motor-Test-*.zip.sha256 > SHA256SUMS-macOS.txt
+          sha256sum -c SHA256SUMS-macOS.txt
+          gh release create "$TAG" JEF-Motor-Test-*.zip SHA256SUMS-macOS.txt --verify-tag --prerelease --title "JEF 电机测试 $TAG · macOS 预览版" --notes-file ../docs/MACOS.md

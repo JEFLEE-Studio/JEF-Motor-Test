@@ -12,7 +12,14 @@ $env:MOTOR_TEST_PORT = '4798'
 node app/server.mjs
 ```
 
-浏览器访问 [127.0.0.1:4798](http://127.0.0.1:4798/)，按 Ctrl+C 停止服务。本机网页与服务没有 npm 运行时依赖。设备密码持久化、Windows Wi-Fi 配置及 USB 烧录依赖 Windows。
+浏览器访问 [127.0.0.1:4798](http://127.0.0.1:4798/)，按 Ctrl+C 停止服务。本机网页与服务没有 npm 运行时依赖。应用内的 Wi-Fi 密码自动填写与 USB 恢复烧录依赖 Windows。
+
+在 macOS 可使用同样的 Node.js 服务，将 PowerShell 的变量设置换成 `export MOTOR_TEST_DATA_DIR="$PWD/motor-data" MOTOR_TEST_PORT=4798`。从终端直跑时仅在服务运行期间记住密码，已打包的 Mac 应用则使用钥匙串。
+
+## 构建 macOS 应用
+
+需要 macOS、Xcode 命令行工具和同架构的官方 Node.js 24 二进制发行版。执行 `bash packaging/macos/build.sh`，在 `release/` 生成该架构的 ZIP、SHA-256 文件。脚本同时核对版本、代码签名和应用启动。
+Apple 芯片与 Intel 分别在对应 GitHub macOS 构建机上验证。[公开安装说明](MACOS.md)
 
 ## 构建 Windows x64 EXE
 

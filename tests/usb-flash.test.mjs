@@ -33,7 +33,7 @@ test('烧录只使用重新匹配的串口和内置镜像，进行中阻止重�
     output(Buffer.from('Wrote demo image\nHash of data verified.'));
     await wait;
   }});
-  const server = createMotorServer({root,directory,flasher,desktopToken:'test-token',store:{load:async()=>null}});
+  const server = createMotorServer({root,directory,platform:'win32',flasher,desktopToken:'test-token',store:{load:async()=>null}});
   await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
   const origin='http://127.0.0.1:'+server.address().port;
   const post=(url,body,headers={})=>fetch(origin+url,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',...headers},body:JSON.stringify(body)});

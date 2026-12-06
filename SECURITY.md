@@ -4,6 +4,8 @@
 
 记录了连接密码的 Windows 软件可以使用当前登录用户的加密保护。USB 烧录会把用户提供的 Wi-Fi 配置写进设备的配置分区。转交或报废设备前应按硬件要求清理该分区。
 
+macOS 桌面版通过系统钥匙串保存用户选择记住的设备密码。终端直接运行的 macOS 源码版仅在服务内存中暂存，钥匙串访问失败时也不会退回浏览器明文存储。
+
 这套软件的停止功能通过设备协议发送指令。试验台架应有物理防护与独立断电方式。请在离线或受控环境中验证固件变更。
 
 影响普通操作的问题可在 [Issues](https://github.com/JEFLEE-Studio/JEF-Motor-Test/issues) 提交，日志请先删去 IP、设备标识和密码。安全问题可使用仓库 [Security](https://github.com/JEFLEE-Studio/JEF-Motor-Test/security) 页提供的私下报告入口。

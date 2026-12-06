@@ -9,7 +9,7 @@ using System.Threading;
 using System.Windows.Forms;
 [assembly:System.Reflection.AssemblyTitle("JEF 电机测试")]
 [assembly:System.Reflection.AssemblyDescription("仅包含 ESP32 电机测试的独立便携程序")]
-[assembly:System.Reflection.AssemblyVersion("1.4.1.0")]
+[assembly:System.Reflection.AssemblyVersion("1.5.0.0")]
 static class Bootstrap {
     static string Quote(string s){return "\""+s.Replace("\"","\\\"")+"\"";}
     [STAThread] static int Main(string[] args){

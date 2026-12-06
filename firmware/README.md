@@ -6,6 +6,8 @@
 
 ## 使用 Arduino IDE 编译
 
+macOS 支持使用 Arduino IDE 直接编译并经 USB 上传。先完成上载与配网，再用 Mac 电机面板连接。同一草图也可用于 Windows。
+
 1. 安装 [Arduino IDE 2](https://www.arduino.cc/en/software)。按 [Espressif 安装指引](https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html) 添加 Espressif 板卡包，在开发板管理器选 **esp32 3.3.7**。
 2. 打开 [ESP32S3_DM542_AccelSwing.ino](ESP32S3_DM542_AccelSwing/ESP32S3_DM542_AccelSwing.ino)。让同目录下的两个头文件和 `partitions.csv` 与主程序在同一草图目录。
 3. 选择 **ESP32S3 Dev Module**、**4 MB Flash**、**DIO**、**Hardware CDC and JTAG**、**USB CDC On Boot: Enabled**。板子必须与这些设置相符。
