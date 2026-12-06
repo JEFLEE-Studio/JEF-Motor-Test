@@ -2,8 +2,6 @@
 
 [下载 Windows 软件和 Word 手册](https://github.com/JEFLEE-Studio/JEF-Motor-Test/releases) · [离线 HTML 手册](user-guide.html) · [固件与烧录说明](../firmware/README.md)
 
-Mac 用户请先看 [macOS 图文安装指南](MACOS.md)。HTML 和 Word 离线手册中的应用内 USB 恢复操作适用于 Windows。
-
 离线 HTML 下载后可直接用浏览器打开，14 章配图内嵌。Windows 软件的电机测试页右上角也提供说明书入口。
 
 ## 连接设备

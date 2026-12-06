@@ -15,7 +15,7 @@ using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 [assembly:System.Reflection.AssemblyTitle("JEF 电机测试")]
 [assembly:System.Reflection.AssemblyDescription("ESP32 电机测试独立便携版")]
-[assembly:System.Reflection.AssemblyVersion("1.5.0.0")]
+[assembly:System.Reflection.AssemblyVersion("1.4.1.0")]
 static class MotorProgram {
     internal const string Title="JEF 电机测试";
     internal static readonly string Root=AppDomain.CurrentDomain.BaseDirectory;
@@ -54,7 +54,7 @@ static class MotorProgram {
                     report["assets"]=true;
                     string release=await client.DownloadStringTaskAsync(server.Url+"/release-info.json");
                     var metadata=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(release);
-                    if((string)metadata["version"]!=typeof(MotorProgram).Assembly.GetName().Version.ToString(3)||(string)metadata["motorPanelVersion"]!="1.30.3")throw new Exception("独立版发布信息不一致");
+                    if((string)metadata["version"]!="1.4.1"||(string)metadata["motorPanelVersion"]!="1.30.3")throw new Exception("独立版发布信息不一致");
                     report["standaloneVersion"]=metadata["version"];report["motorPanelVersion"]=metadata["motorPanelVersion"];
                     client.Headers["Origin"]=server.Url;client.Headers["Content-Type"]="application/json";
                     string saved=await client.UploadStringTaskAsync(server.Url+"/api/esp32/connection","POST","{\"operation\":\"read\"}");

@@ -1,14 +1,12 @@
 import http from 'node:http';
 import fs from 'node:fs/promises';
-import {readFileSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {esp32Request,createEsp32Credentials} from './src/esp32.mjs';
 import {encryptedSessionStore} from './src/secret-store.mjs';
 import {createUsbFlasher,handleUsbFlash} from './src/usb-flash.mjs';
-import {createMacStore} from './src/macos-store.mjs';
 
-export const VERSION=JSON.parse(readFileSync(new URL('./package.json',import.meta.url),'utf8')).version;
+export const VERSION='1.4.1';
 const appRoot=path.dirname(fileURLToPath(import.meta.url));
 const staticFiles={'/':['index.html','text/html'],'/base.css':['base.css','text/css'],'/startup.css':['startup.css','text/css'],'/startup.js':['startup.js','text/javascript'],'/manual.html':['manual.html','text/html'],'/esp32.css':['esp32.css','text/css'],'/esp32.js':['esp32.js','text/javascript'],'/esp32-profile.js':['esp32-profile.js','text/javascript']};
 
@@ -19,7 +17,7 @@ staticFiles['/usb-flash.js']=['usb-flash.js','text/javascript'];
 staticFiles['/usb-flash.css']=['usb-flash.css','text/css'];
 
 // 此服务只提供电机页面与电机协议，不加载主工具的服务、模块、账号或后台任务。
-export function createMotorServer({root=appRoot,directory,platform=process.platform,requester=esp32Request,discoverer,store=platform==='darwin'?createMacStore(directory):encryptedSessionStore(directory),desktopToken='',flasher=platform==='darwin'?{}:createUsbFlasher({root,directory})}={}){
+export function createMotorServer({root=appRoot,directory,requester=esp32Request,discoverer,store=encryptedSessionStore(directory),desktopToken='',flasher=createUsbFlasher({root,directory})}={}){
   const credentials=createEsp32Credentials({store,requester,...(discoverer?{discoverer}:{})});
   const appearanceFile=directory?path.join(directory,'appearance.json'):null;
   let appearance={theme:'dark'};
@@ -35,7 +33,7 @@ export function createMotorServer({root=appRoot,directory,platform=process.platf
     if(req.headers.origin&&req.headers.origin!==origin){json({error:'Origin refused'},403);return;}
     let url;try{url=new URL(req.url,origin);}catch{json({error:'无效地址'},400);return;}
     const flashRoute=/^\/api\/flash\/(status|scan|start)$/.exec(url.pathname);
-    if(flashRoute){if(platform==='darwin'){json({error:'macOS 版请使用 Arduino IDE 进行 USB 烧录。'},404);return;}await handleUsbFlash(req,flashRoute[1],json,flasher,()=>shuttingDown);return;}
+    if(flashRoute){await handleUsbFlash(req,flashRoute[1],json,flasher,()=>shuttingDown);return;}
     // 外观单独持久化，跨随机端口保存；不读取或改写设备凭据。
     if(url.pathname==='/api/appearance'){
       await appearanceReady;
@@ -50,7 +48,7 @@ export function createMotorServer({root=appRoot,directory,platform=process.platf
         appearanceWrite=write.catch(()=>{});await write;json(appearance);
       }catch(error){json({error:error.message},400);}return;
     }
-    if(req.method==='GET'&&url.pathname==='/api/health'){json({app:'jef-motor-test',version:VERSION,compatibleFirmware:'1.17.3',usbFirmware:platform==='darwin'?null:'1.17.4',features:['motor']});return;}
+    if(req.method==='GET'&&url.pathname==='/api/health'){json({app:'jef-motor-test',version:VERSION,compatibleFirmware:'1.17.3',usbFirmware:'1.17.4',features:['motor']});return;}
     // 只返回独立电机版发布信息，不携带主工具其他模块的更新日志。
     if(req.method==='GET'&&url.pathname==='/release-info.json'){try{json(JSON.parse(await fs.readFile(path.join(root,'public/release-info.json'),'utf8')));}catch{json({error:'版本信息缺失'},500);}return;}
     if(req.method==='POST'&&url.pathname==='/api/desktop/shutdown'){
@@ -62,23 +60,12 @@ export function createMotorServer({root=appRoot,directory,platform=process.platf
     if(['/api/esp32','/api/esp32/connection'].includes(url.pathname)){
       if(req.method!=='POST'){json({error:'仅支持 POST'},405);return;}
       if(req.headers.origin!==origin){json({error:'Origin required'},403);return;}
-      try{let body='';for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>4096)throw Error('请求过大');}const input=JSON.parse(body);const connection=url.pathname.endsWith('/connection');const result=await(connection?credentials(input):requester(input));json(connection&&store.kind?{...result,storage:store.kind}:result);}catch(error){if(!res.headersSent)json({error:error.message},400);}
+      try{let body='';for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>4096)throw Error('请求过大');}const input=JSON.parse(body);json(await(url.pathname.endsWith('/connection')?credentials(input):requester(input)));}catch(error){if(!res.headersSent)json({error:error.message},400);}
       return;
     }
     if(/^\/manual-images\/[a-z0-9-]+\.png$/.test(url.pathname)&&Object.hasOwn(manualImages,url.pathname)){const name=manualImages[url.pathname];try{const data=await fs.readFile(path.join(root,'public/manual-images',name));res.writeHead(200,{'Content-Type':'image/png','Cache-Control':'no-store'});res.end(data);}catch{json({error:'说明图片缺失'},404);}return;}
     if(req.method==='GET'&&Object.hasOwn(staticFiles,url.pathname)){
-      let [name,type]=staticFiles[url.pathname];
-      if(platform==='darwin'&&name==='manual.html')name='manual-macos.html';
-      if(platform==='darwin'&&(name==='usb-flash.js'||name==='usb-flash.css')){json({error:'Not found'},404);return;}
-      try{
-        let data=await fs.readFile(path.join(root,'public',name));
-        if(name==='index.html'){
-          data=data.toString('utf8').replace(/电机测试 · 独立版 v[\d.]+/,`电机测试 · ${platform==='darwin'?'macOS 预览版':'独立版'} v${VERSION}`);
-          if(platform==='darwin')data=data.replace(/<link rel="stylesheet" href="\/usb-flash\.css"><script type="module" src="\/usb-flash\.js"><\/script>/,'').replace('<html lang="zh-CN">','<html lang="zh-CN" data-platform="macos">');
-        }
-        res.writeHead(200,{'Content-Type':type.startsWith('image/')?type:type+'; charset=utf-8','Cache-Control':'no-store'});
-        res.end(data);
-      }catch{json({error:'页面文件缺失，请重新下载软件包。'},500);}return;
+      const [name,type]=staticFiles[url.pathname];try{const data=await fs.readFile(path.join(root,'public',name));res.writeHead(200,{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-store'});res.end(data);}catch{json({error:'页面文件缺失，请重新接收完整 EXE'},500);}return;
     }
     if(req.method==='GET'&&url.pathname==='/favicon.ico'){res.writeHead(204).end();return;}
     json({error:'Not found'},404);
@@ -93,8 +80,6 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1]
   const parent=Number(process.env.MOTOR_TEST_PARENT_PID),timer=parent>0?setInterval(()=>{try{process.kill(parent,0);}catch{server.close();}},2000):null;
   server.on('close',()=>{if(timer)clearInterval(timer);});
   server.on('error',error=>{console.error('Motor server: '+error.code);process.exitCode=1;});
-  server.listen(Number(process.env.MOTOR_TEST_PORT)||0,'127.0.0.1',()=>{
-    console.log(process.env.MOTOR_TEST_PRINT_PORT==='1'?String(server.address().port):'Motor test server ready');
-  });
+  server.listen(Number(process.env.MOTOR_TEST_PORT)||0,'127.0.0.1',()=>console.log('Motor test server ready'));
   process.on('SIGINT',()=>server.close());process.on('SIGTERM',()=>server.close());
 }

@@ -45,7 +45,6 @@ function dragRatios(values,phase,desired){
  const notice=(text,error=false)=>{$('espNotice').textContent=text;$('espNotice').title=text;$('espNotice').dataset.error=String(error);};
  // 仅成功认证后保存；打开页面只恢复输入框，不连接或启动电机。
  const savedConnectionKey='jef.esp32.connection.v1',rememberChoiceKey='jef.esp32.remember';
- const isMac=document.documentElement?.dataset?.platform==='macos';
  let connectionBackend='checking',rememberEpoch=0,passwordAddress='',credentialReady;
  const validConnection=saved=>saved&&typeof saved.address==='string'&&typeof saved.key==='string'&&saved.key.length>0&&saved.key.length<=128&&!/[\r\n\0]/.test(saved.key);
  function restoreSavedKey({preserveInput=false}={}){if(preserveInput&&$('espKey').value)return;if($('espRemember').checked&&rememberedConnection?.address===$('espAddress').value.trim())$('espKey').value=rememberedConnection.key;else if(!preserveInput)$('espKey').value='';passwordAddress=$('espAddress').value.trim();}
@@ -132,7 +131,7 @@ function dragRatios(values,phase,desired){
    if(validConnection(data.connection)){
     rememberedConnection=data.connection;
     if($('espRemember').checked&&$('espAddress').value===initialAddress&&$('espKey').value===initialKey&&(allowAddressChange||!initialAddress||data.connection.address===initialAddress)){$('espAddress').value=data.connection.address;restoreSavedKey();$('espRememberInfo').textContent='已恢复本机记住的密码，可直接连接';}
-   }else if(!rememberedConnection)$('espRememberInfo').textContent=data.storage==='session'?'源码运行仅在此服务启动期间记住密码':data.storage==='keychain'?'成功连接后保存到 macOS 登录钥匙串，取消勾选可清除':'成功连接后本机加密保存，取消勾选可清除';
+   }else if(!rememberedConnection)$('espRememberInfo').textContent='成功连接后本机加密保存，取消勾选可清除';
   }catch(error){connectionBackend=error.oldBackend?'legacy':error.serviceAvailable?'ready':'unavailable';if(epoch===rememberEpoch)$('espRememberInfo').textContent=error.oldBackend?'请重启助手后台以启用可靠的本机密码保存':error.message;}finally{renderDeviceName();updateCompatibility();}
  }
  async function saveConnection(){
@@ -145,13 +144,13 @@ function dragRatios(values,phase,desired){
     if(!result.remembered){$('espRememberInfo').textContent='已取消记住密码';return;}
     receiveProfiles(result);rememberedConnection=saved;
     try{localStorage.removeItem(savedConnectionKey);localStorage.setItem(rememberChoiceKey,'true');}catch{}
-    $('espRememberInfo').textContent=result.storage==='session'?'密码仅在此服务启动期间记住':result.storage==='keychain'?'密码已保存到 macOS 登录钥匙串':'密码已在本机加密记住，刷新或重开后会自动填入';
-   }else if(!isMac){
+    $('espRememberInfo').textContent='密码已在本机加密记住，刷新或重开后会自动填入';
+   }else{
     localStorage.setItem(savedConnectionKey,JSON.stringify(saved));localStorage.setItem(rememberChoiceKey,'true');
     const verified=JSON.parse(localStorage.getItem(savedConnectionKey)||'null');if(verified?.address!==saved.address||verified?.key!==saved.key)throw Error('保存校验失败');
     if(epoch!==rememberEpoch||gen!==generation)return;rememberedConnection=saved;
     $('espRememberInfo').textContent='暂存于此浏览器；请重启助手后台启用本机加密保存';
-   }else $('espRememberInfo').textContent='钥匙串服务暂不可用，密码未保存';
+   }
   }catch(error){$('espRememberInfo').textContent=connectionBackend==='ready'?error.message:'密码未能保存；请重启助手后台后重新连接';}
  }
  async function forgetConnection(){
@@ -160,7 +159,7 @@ function dragRatios(values,phase,desired){
   try{if(connectionBackend!=='legacy'){const result=await requestConnection('forget',profileBackendReady&&selectedProfileId?{deviceId:selectedProfileId}:{});receiveProfiles(result);}$('espRememberInfo').textContent=localCleared?'已清除记住的密码':'本机记录已清除，但浏览器旧记录未能清除';}
   catch{$('espRememberInfo').textContent='本机密码尚未清除；请重启后台后再次取消勾选';}
  }
- try{$('espAddress').value=localStorage.getItem('jef.esp32.address')||'';$('espRemember').checked=localStorage.getItem(rememberChoiceKey)!=='false';if(isMac)localStorage.removeItem(savedConnectionKey);else{const saved=JSON.parse(localStorage.getItem(savedConnectionKey)||'null');if($('espRemember').checked&&validConnection(saved)){rememberedConnection=saved;$('espAddress').value=saved.address;restoreSavedKey();}}}catch{}
+ try{$('espAddress').value=localStorage.getItem('jef.esp32.address')||'';$('espRemember').checked=localStorage.getItem(rememberChoiceKey)!=='false';const saved=JSON.parse(localStorage.getItem(savedConnectionKey)||'null');if($('espRemember').checked&&validConnection(saved)){rememberedConnection=saved;$('espAddress').value=saved.address;restoreSavedKey();}}catch{}
  passwordAddress=$('espAddress').value.trim();
  $('espAddress').oninput=()=>{renderDeviceName();if($('espAddress').value.trim()!==passwordAddress){$('espKey').value='';restoreSavedKey({preserveInput:true});}};
  $('espKey').oninput=()=>{passwordAddress=$('espAddress').value.trim();};
